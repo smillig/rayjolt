@@ -106,6 +106,7 @@ public:
     void updateNoiseAmount(float nAmount);
     void updateErrorPeriod(float ePeriodAmt);
     void updateErrorRange(float eRangeAmt);
+    void updateWiggleFreq(float wiggleFreqAmt);
     void updateLineColorBlend(float lineColorAmt);
     void updateLineColor(float NewColor[3]);
     void toggleSobel(bool toggledSobel);
@@ -124,6 +125,7 @@ private:
     int errorPeriodLoc = {0};
     int errorRangeLoc = {0};
     int lineColorBlendLoc = {0};
+    int wiggleFreqLoc = {0};
     int toggleDepthLoc = {0};
     int toggleSobelLoc = {0};
     int depthNearPlaneLoc = {0}; // depth contrast for near plane (close objects are black)
@@ -140,6 +142,7 @@ private:
     float NoiseAmount = {0.001f}; // default 0.002 - how fuzzy the lines are
     float ErrorPeriod = {5.0f}; // default 30.0  - how wavy the lines are
     float ErrorRange = {0.0015f}; // default 0.003 - how offset the different lines are from each other
+    float WiggleFreq = {1.0f};
     float LineColorBlendAmount = {1.0f};
     int bIsDepthLineEnabled = {1};
     int bIsSobelLineEnabled = {1};

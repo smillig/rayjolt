@@ -17,6 +17,7 @@ uniform vec3 edgeColor;
 uniform float noiseAmount;
 uniform float errorPeriod;
 uniform float errorRange;
+uniform float wiggleFrequency;
 uniform int depthLineEnabled;
 uniform int sobelEnabled;
 uniform int depthViewEnabled;
@@ -26,7 +27,6 @@ uniform float sobelKernelSize; // adjust line thickness of sobel
 uniform float depthSensitivity; // adjust line thickness of depth
 uniform float depthEdgeThres;
 uniform float sobelEdgeThres;
-
 
 // random noise generation
 float randomNoise(vec2 st)
@@ -100,11 +100,11 @@ void main()
 
         // different attemt, generate noise on the UV rather than 3 passes
         vec2 displacedUV = fragTexCoord + vec2(
-            errorRange * sin(errorPeriod * fragTexCoord.y + time) + noise,
-            errorRange * sin(errorPeriod * fragTexCoord.x + time) + noise
+            errorRange * sin(errorPeriod * fragTexCoord.y + (time * wiggleFrequency)) + noise,
+            errorRange * sin(errorPeriod * fragTexCoord.x + (time * wiggleFrequency)) + noise
         );
 
-        vec4 baseColor = texture(texture0, fragTexCoord);
+        
 
         if (checkEdge(displacedUV))
         {
@@ -112,6 +112,7 @@ void main()
         }
         else 
         {
+            vec4 baseColor = texture(texture0, fragTexCoord);
             finalColor = baseColor;
         }
     }

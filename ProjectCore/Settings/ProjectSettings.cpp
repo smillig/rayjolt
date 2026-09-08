@@ -132,6 +132,7 @@ ProjectSettings::ProjectSettings()
     noiseAmountLoc = GetShaderLocation(styleShader, "noiseAmount");
     errorPeriodLoc = GetShaderLocation(styleShader, "errorPeriod");
     errorRangeLoc = GetShaderLocation(styleShader, "errorRange");
+    wiggleFreqLoc = GetShaderLocation(styleShader, "wiggleFrequency");
     lineColorBlendLoc = GetShaderLocation(styleShader, "lineColorBlend");
     toggleSobelLoc = GetShaderLocation(styleShader, "sobelEnabled");
     toggleDepthLoc = GetShaderLocation(styleShader, "depthLineEnabled");
@@ -303,7 +304,7 @@ void ProjectSettings::updateLightShader()
     cameraTarget[2] = camera.target.z;
     shaderTime = GetTime();
 
-    SetShaderValue(lightingShader, timeLoc, &shaderTime, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(styleShader, timeLoc, &shaderTime, SHADER_UNIFORM_FLOAT);
     SetShaderValue(lightingShader, viewEyeLoc, cameraPos, SHADER_UNIFORM_VEC3);
     SetShaderValue(lightingShader, viewCenterLoc, cameraTarget, SHADER_UNIFORM_VEC3);
     SetShaderValue(lightingShader, ambientLoc, &ambientStrength, SHADER_UNIFORM_VEC4);
@@ -341,6 +342,11 @@ void ProjectSettings::updateErrorRange(float eRangeAmt)
 {
     ErrorRange = eRangeAmt;
     SetShaderValue(styleShader, errorRangeLoc, &ErrorRange, SHADER_UNIFORM_FLOAT);
+}
+void ProjectSettings::updateWiggleFreq(float wiggleFreqAmt)
+{
+    WiggleFreq = wiggleFreqAmt;
+    SetShaderValue(styleShader, wiggleFreqLoc, &WiggleFreq, SHADER_UNIFORM_FLOAT);
 }
 void ProjectSettings::updateLineColorBlend(float lineColorAmt)
 {

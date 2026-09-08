@@ -43,6 +43,7 @@ int main() {
     float noiseAmountSlider = {0.001f}; 
     float errorPeriodSlider = {5.0f}; 
     float errorRangeSlider = {0.0015f}; 
+    float wiggleFreqSlider = {1.0f};
     float lineColorBlendAmountSlider = {1.0f};
     float edgeColorPicker[3] = {0.2f, 0.2f, 0.25f};
     bool bIsLineDepthEnabled = true;
@@ -135,6 +136,7 @@ int main() {
         ImGui::SliderFloat("Adjust Noise Amount", &noiseAmountSlider, 0.0001f, 0.01f);
         ImGui::SliderFloat("Adjust Error Period", &errorPeriodSlider, 0.1f, 300.0f);
         ImGui::SliderFloat("Adjust Error Range", &errorRangeSlider, 0.00015f, 0.015f);
+        ImGui::SliderFloat("Adjust Wiggle Frequency", &wiggleFreqSlider, 1.0f, 50.0f);
         ImGui::SliderFloat("Adjust Depth Near Plane", &depthNearPlaneSlider, 0.01, 1.5f);
         ImGui::SliderFloat("Adjust Depth Far Plane", &depthFarPlaneSlider, 5.0f, 600.0f);
         ImGui::SliderFloat("Adjust Sobel Line Size", &sobelKernelSizeSlider, 1.1f, 5.5f);
@@ -151,6 +153,7 @@ int main() {
         projectSettings->updateNoiseAmount(noiseAmountSlider);
         projectSettings->updateErrorPeriod(errorPeriodSlider);
         projectSettings->updateErrorRange(errorRangeSlider);
+        projectSettings->updateWiggleFreq(wiggleFreqSlider);
         projectSettings->updateLineColor(edgeColorPicker);
         projectSettings->toggleDepthLine(bIsLineDepthEnabled);
         projectSettings->toggleSobel(bIsLineSobelEnabled);
