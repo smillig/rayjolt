@@ -35,9 +35,6 @@ int main() {
     auto projectSettings = std::make_unique<ProjectSettings>();
     auto pool = std::make_unique<BasicRender>(projectSettings->physicsSystem, projectSettings->myContactListener);
     
-    
-    // in raylib for the lighting shader to work the shader must be updated in the model material properties
-    pool->updateModelShader(projectSettings->lightingShader);
     // slider stuff for ImGui and playing with shaders:
     float ambientSlider = 0.3f;
     float noiseAmountSlider = {0.001f}; 
@@ -48,6 +45,7 @@ int main() {
     float edgeColorPicker[3] = {0.2f, 0.2f, 0.25f};
     bool bIsLineDepthEnabled = true;
     bool bIsLineSobelEnabled = true;
+    bool bIsLineNormalEnabled = true;
     float depthNearPlaneSlider = {0.09}; // depth contrast for near plane (close objects are black)
     float depthFarPlaneSlider = {100.0}; // depth contrast for far plane (horizon is white)
     float sobelKernelSizeSlider = {1.5};       // adjust line thickness of sobel
@@ -85,20 +83,38 @@ int main() {
         pool->update(deltaTime);
         projectSettings->physicsSystem->Update(deltaTime, 1, projectSettings->tempAllocator, projectSettings->jobSystem);
         projectSettings->updateLightShader();
+        // in raylib for the lighting shader to work the shader must be updated in the model material properties
+        pool->updateModelShader(projectSettings->lightingShader, 0);
+    
+        // first render pass for lighting
         BeginTextureMode(projectSettings->mainRenderCanvas);
         ClearBackground(DARKGRAY);
         BeginMode3D(projectSettings->camera);
             // DrawGrid(10, 1.0f);
             pool->renderGroundPlane();
             pool->renderDynamics();
+            EndMode3D();
         EndTextureMode();
-            
+        // material needs to be swapped out before normal pass
+        pool->updateModelShader(projectSettings->normalShader, 0);
+        // second render pass for normals
+        BeginTextureMode(projectSettings->normalRenderCanvas);
+        ClearBackground(Color{ 127, 127, 127, 255});
+        BeginMode3D(projectSettings->camera);
+        BeginShaderMode(projectSettings->normalShader);
+            pool->renderGroundPlane();
+            pool->renderDynamics();
+        EndShaderMode();
         EndMode3D();
+        EndTextureMode();
+        
         BeginDrawing();
         ClearBackground(BLACK);
+        
         BeginShaderMode(projectSettings->styleShader);
         // Passes a unform sampler2D to the shader
         projectSettings->updateDepthTexture();
+        projectSettings->updateNormalTexture();
        
         DrawTextureRec(
             projectSettings->mainRenderCanvas.texture,
@@ -126,6 +142,9 @@ int main() {
         if (ImGui::Button("Toggle Depth Buffer View")){
             projectSettings->toggleDepthBufferView();
         }
+        if (ImGui::Button("Toggle Normal Buffer View")){
+            projectSettings->toggleNormalBufferView();
+        }
 
         ImGui::SliderFloat("Adjust ambient", &ambientSlider, 0.0f, 1.0f);
 
@@ -133,6 +152,7 @@ int main() {
 
         ImGui::Checkbox("Enable Line Depth Pass", &bIsLineDepthEnabled);
         ImGui::Checkbox("Enable Line Soble Detection", &bIsLineSobelEnabled);
+        ImGui::Checkbox("Enable Line Normal", &bIsLineNormalEnabled);
         ImGui::SliderFloat("Adjust Noise Amount", &noiseAmountSlider, 0.0001f, 0.01f);
         ImGui::SliderFloat("Adjust Error Period", &errorPeriodSlider, 0.1f, 300.0f);
         ImGui::SliderFloat("Adjust Error Range", &errorRangeSlider, 0.00015f, 0.015f);
@@ -157,6 +177,7 @@ int main() {
         projectSettings->updateLineColor(edgeColorPicker);
         projectSettings->toggleDepthLine(bIsLineDepthEnabled);
         projectSettings->toggleSobel(bIsLineSobelEnabled);
+        projectSettings->toggleNormalLine(bIsLineNormalEnabled);
         projectSettings->updateNearPlane(depthNearPlaneSlider);
         projectSettings->updateFarPlane(depthFarPlaneSlider);
         projectSettings->updateSobelKernelSize(sobelKernelSizeSlider);

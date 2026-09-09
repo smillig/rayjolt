@@ -22,7 +22,7 @@ public:
 	void renderGroundPlane() const;
 	void renderDynamics() const;
 	void renderDebug() const;
-	void updateModelShader(Shader newShader);
+	void updateModelShader(Shader newShader, int materialIdx);
     
 protected:
 	void initializeObjects();

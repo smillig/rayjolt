@@ -116,10 +116,15 @@ ProjectSettings::ProjectSettings()
     
     // Setup for shaders
     mainRenderCanvas = LoadRenderTextureDepthTex(screenWidth, screenHeight);
+    normalRenderCanvas = LoadRenderTexture(screenWidth, screenHeight);
     lightingShader = LoadShader("Assets/Shaders/Light/light.vert", "Assets/Shaders/Light/light.frag");
     styleShader = LoadShader(0, "Assets/Shaders/Pencil/pencil.frag");
+    normalShader = LoadShader("Assets/Shaders/Normal/normal.vert", "Assets/Shaders/Normal/normal.frag");
     // pass the integer location (ID) of the depth as sampler2D
     depthLoc = GetShaderLocation(styleShader, "texture1");
+    normalLoc = GetShaderLocation(styleShader, "textureNormal");
+    normalToggleLoc = GetShaderLocation(styleShader, "normalViewEnabled");
+    normalLineToggleLoc = GetShaderLocation(styleShader, "normalLineEnabled");
     // pass the int location of the float time
     timeLoc = GetShaderLocation(styleShader, "time");
     viewEyeLoc = GetShaderLocation(lightingShader, "viewEye");
@@ -152,6 +157,8 @@ ProjectSettings::ProjectSettings()
     SetShaderValue(styleShader, noiseAmountLoc, &NoiseAmount, SHADER_UNIFORM_FLOAT);
     SetShaderValue(styleShader, errorPeriodLoc, &ErrorPeriod, SHADER_UNIFORM_FLOAT);
     SetShaderValue(styleShader, errorRangeLoc, &ErrorRange, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(styleShader, normalToggleLoc, &normalViewEnabled, SHADER_UNIFORM_INT);
+    SetShaderValue(styleShader, normalLineToggleLoc, &normalLineEnabled, SHADER_UNIFORM_INT);
     SetShaderValue(styleShader, toggleDepthLoc, &bIsDepthLineEnabled, SHADER_UNIFORM_INT);
     SetShaderValue(styleShader, toggleSobelLoc, &bIsSobelLineEnabled, SHADER_UNIFORM_INT);
     SetShaderValue(styleShader, depthNearPlaneLoc, &depthNearPlane, SHADER_UNIFORM_FLOAT);
@@ -206,7 +213,9 @@ ProjectSettings::~ProjectSettings()
     
     UnloadShader(lightingShader);
     UnloadShader(styleShader);
+    UnloadShader(normalShader);
     UnloadRenderTextureDepthTex(mainRenderCanvas);
+    UnloadRenderTexture(normalRenderCanvas);
 }
 
 // basic camera controls
@@ -235,9 +244,13 @@ void ProjectSettings::MoveCamera()
 void ProjectSettings::ResizeCanvas()
 {
     UnloadRenderTextureDepthTex(mainRenderCanvas);
+    UnloadRenderTexture(normalRenderCanvas);
     
     mainRenderCanvas = LoadRenderTextureDepthTex(GetScreenWidth(), GetScreenHeight());
     depthLoc = GetShaderLocation(styleShader, "texture1");
+
+    normalRenderCanvas = LoadRenderTextureDepthTex(GetScreenWidth(), GetScreenHeight());
+    normalLoc = GetShaderLocation(styleShader, "textureNormal");
 }
 
 // Create a light and get shader locations
@@ -292,6 +305,11 @@ void ProjectSettings::UpdateLightValues(Shader shader, Light light)
 void ProjectSettings::updateDepthTexture()
 {
     SetShaderValueTexture(styleShader, depthLoc, mainRenderCanvas.depth);
+}
+
+void ProjectSettings::updateNormalTexture()
+{
+    SetShaderValueTexture(styleShader, normalLoc, normalRenderCanvas.texture);
 }
 
 void ProjectSettings::updateLightShader()
@@ -406,4 +424,16 @@ void ProjectSettings::updateSobelEdgeThres(float sobelEdgeThresVal)
 {
     sobelEdgeThreshold = sobelEdgeThresVal;
     SetShaderValue(styleShader, sobelEdgeThresholdLoc, &sobelEdgeThreshold, SHADER_UNIFORM_FLOAT);
+}
+
+void ProjectSettings::toggleNormalLine(bool toggledNormal)
+{
+    normalLineEnabled = toggledNormal;
+    SetShaderValue(styleShader, normalLineToggleLoc, &normalLineEnabled, SHADER_UNIFORM_INT);
+}
+
+void ProjectSettings::toggleNormalBufferView()
+{
+    normalViewEnabled = normalViewEnabled ? 0 : 1;
+    SetShaderValue(styleShader, normalToggleLoc, &normalViewEnabled, SHADER_UNIFORM_INT);
 }

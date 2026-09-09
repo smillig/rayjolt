@@ -12,6 +12,7 @@ out vec4 finalColor;
 
 uniform sampler2D texture0; // color info
 uniform sampler2D texture1; // depth info
+uniform sampler2D textureNormal; // normal info
 uniform float time;
 uniform vec3 edgeColor;
 uniform float noiseAmount;
@@ -19,6 +20,8 @@ uniform float errorPeriod;
 uniform float errorRange;
 uniform float wiggleFrequency;
 uniform int depthLineEnabled;
+uniform int normalViewEnabled;
+uniform int normalLineEnabled;
 uniform int sobelEnabled;
 uniform int depthViewEnabled;
 uniform float depthNear; // depth contrast for near plane (close objects are black)
@@ -78,7 +81,19 @@ bool checkEdge(vec2 uv)
         depthEdge = abs(myDepth - depthN) + abs(myDepth - depthS) + abs(myDepth - depthE) + abs(myDepth - depthW);
     }
 
-    if (depthEdge > depthEdgeThres || sobelEdge > sobelEdgeThres)
+    float normalEdge = 0.0;
+    if (normalLineEnabled == 1)
+    {
+        // normal search is similar to depth, we compare texels around and check the distance between the normal and the adjecent texel
+        vec3 curNormal = texture(textureNormal, uv).rgb;
+        vec3 normalN = texture(textureNormal, uv + vec2(0.0, texelSize.y)).rgb;
+        vec3 normalE = texture(textureNormal, uv + vec2(texelSize.x, 0.0)).rgb;
+        // use distance to see how far the normal values are from each other
+        normalEdge = distance(curNormal, normalN) + distance(curNormal, normalE);
+
+    }
+
+    if (depthEdge > depthEdgeThres || sobelEdge > sobelEdgeThres || normalEdge > 0.2)
     {
         return true; // edge found
     }
@@ -92,6 +107,11 @@ void main()
          float rawDepth = texture(texture1, fragTexCoord).r;
         float CurDepth = LinearizeDepth(rawDepth) / depthFar;
         finalColor = vec4(CurDepth, CurDepth, CurDepth, 1.0);
+    }
+
+    else if (normalViewEnabled == 1)
+    {
+        finalColor = texture(textureNormal, fragTexCoord);
     }
 
     else

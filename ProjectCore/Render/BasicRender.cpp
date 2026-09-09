@@ -116,13 +116,13 @@ void BasicRender::loadMeshes()
 	
 }
 
-void BasicRender::updateModelShader(Shader newShader)
+void BasicRender::updateModelShader(Shader newShader, int materialIdx)
 {
 	for (RenderObjects body : physicsBodies)
 	{
-		body.model.materials[0].shader = newShader;
+		body.model.materials[materialIdx].shader = newShader;
 	}
-	bPlaneRenderModel.materials[0].shader = newShader;
+	bPlaneRenderModel.materials[materialIdx].shader = newShader;
 }
 
 // draw outline of physic objects to make sure they aligh with render objects

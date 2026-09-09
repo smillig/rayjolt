@@ -71,7 +71,9 @@ public:
     static const int framerateTarget = 60;
     
     RenderTexture2D mainRenderCanvas;
+    RenderTexture2D normalRenderCanvas;
     Shader lightingShader;
+    Shader normalShader;
     Shader styleShader;
 
     Camera camera = {0};
@@ -99,10 +101,12 @@ public:
     Light CreateLight(int type, Vector3 position, Vector3 target, Color color, Shader shader);   // Create a light and get shader locations
     void UpdateLightValues(Shader shader, Light light);
     void updateDepthTexture();
+    void updateNormalTexture();
     void updateLightShader();
     void toggleLights();
     void toggleToon();
     void toggleDepthBufferView();
+    void toggleNormalBufferView();
     void updateNoiseAmount(float nAmount);
     void updateErrorPeriod(float ePeriodAmt);
     void updateErrorRange(float eRangeAmt);
@@ -111,6 +115,7 @@ public:
     void updateLineColor(float NewColor[3]);
     void toggleSobel(bool toggledSobel);
     void toggleDepthLine(bool toggledDepth);
+    void toggleNormalLine(bool toggledNormal);
     void updateNearPlane(float nearPlaneVal);
     void updateFarPlane(float farPlaneVal);
     void updateSobelKernelSize(float sobelKernelSizeVal);
@@ -120,6 +125,9 @@ public:
      
 private:
     int toonLoc = {0};
+    int normalLoc = {0};
+    int normalToggleLoc = {0};
+    int normalLineToggleLoc = {0};
     int edgeColorLoc = {0};
     int noiseAmountLoc = {0};
     int errorPeriodLoc = {0};
@@ -138,6 +146,8 @@ private:
 
     int toonEnabled = {1};
     int depthViewEnabled = {0};
+    int normalViewEnabled = {0};
+    int normalLineEnabled = {1};
     Vector3 EdgeColor = Vector3{0.2f, 0.2f, 0.25f};
     float NoiseAmount = {0.001f}; // default 0.002 - how fuzzy the lines are
     float ErrorPeriod = {5.0f}; // default 30.0  - how wavy the lines are
