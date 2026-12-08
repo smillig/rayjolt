@@ -1,6 +1,9 @@
 [submodule "raylib"]
 	path = raylib
 	url = https://github.com/raysan5/raylib.git
+[submodule "entt"]
+	path = entt
+	url = https://github.com/skypjack/entt.git
 [submodule "imgui"]
 	path = imgui
 	url = https://github.com/ocornut/imgui.git
@@ -10,3 +13,6 @@
 [submodule "rlImGui"]
 	path = rlImGui
 	url = https://github.com/raylib-extras/rlImGui.git
+[submodule "enet"]
+	path = enet
+	url = https://github.com/lsalzman/enet.git

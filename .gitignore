@@ -2,8 +2,6 @@
 .vscode
 .idea
 Templates/
-.vs
-out/
 
 # Prerequisites
 *.d

@@ -39,7 +39,7 @@ uniform sampler2D texture1; // The Depth Texture
 
 // Raylib default camera clipping planes
 const float near = 0.09;
-const float far = 200.0;
+const float far = 100.0;
 
 // This function turns compressed GPU depth into linear distance
 float LinearizeDepth(float depth)
